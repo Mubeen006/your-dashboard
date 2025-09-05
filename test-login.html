@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login</title>
+</head>
+<body>
+    <h1>Login Test</h1>
+    <div id="result"></div>
+    
+    <script>
+        async function testLogin() {
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById('result').innerHTML = `
+                    <h2>Login Response Status: ${response.status}</h2>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+                
+                if (data.data && data.data.token) {
+                    // Now test task stats with the fresh token
+                    setTimeout(() => testTaskStats(data.data.token), 1000);
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = `
+                    <h2>Login Error:</h2>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+        
+        async function testTaskStats(token) {
+            try {
+                const response = await fetch('http://localhost:5000/api/task-stats', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                document.getElementById('result').innerHTML += `
+                    <h2>Task Stats Response Status: ${response.status}</h2>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML += `
+                    <h2>Task Stats Error:</h2>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+        
+        // Test when page loads
+        setTimeout(testLogin, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+// Card component placeholder - will be implemented based on UI requirements
